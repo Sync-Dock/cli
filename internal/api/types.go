@@ -21,6 +21,16 @@ type CurrentDeviceResponse struct {
 	Platform string `json:"platform"`
 }
 
+type CreateFolderRequest struct {
+	Name string `json:"name"`
+}
+
+type CreateFolderResponse struct {
+	ID     string `json:"id"`
+	UserID string `json:"user_id"`
+	Name   string `json:"name"`
+}
+
 type PrepareUploadRequest struct {
 	FolderID       string `json:"folder_id"`
 	Path           string `json:"path"`

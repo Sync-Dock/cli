@@ -77,6 +77,39 @@ func TestCurrentDeviceRequiresToken(t *testing.T) {
 	}
 }
 
+func TestCreateFolder(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost || r.URL.Path != "/v1/folders" {
+			t.Fatalf("unexpected request: %s %s", r.Method, r.URL.Path)
+		}
+		if got := r.Header.Get("Authorization"); got != "Bearer sd_token" {
+			t.Fatalf("unexpected authorization header: %q", got)
+		}
+		var request CreateFolderRequest
+		if err := json.NewDecoder(r.Body).Decode(&request); err != nil {
+			t.Fatalf("decode request: %v", err)
+		}
+		if request.Name != "Documents" {
+			t.Fatalf("unexpected folder name: %q", request.Name)
+		}
+		writeTestJSON(t, w, http.StatusCreated, CreateFolderResponse{
+			ID:     "folder-1",
+			UserID: "user-1",
+			Name:   "Documents",
+		})
+	}))
+	defer server.Close()
+
+	client := NewClient(server.URL, WithDeviceToken("sd_token"))
+	response, err := client.CreateFolder(context.Background(), CreateFolderRequest{Name: "Documents"})
+	if err != nil {
+		t.Fatalf("CreateFolder() failed: %v", err)
+	}
+	if response.ID != "folder-1" {
+		t.Fatalf("unexpected folder id: %q", response.ID)
+	}
+}
+
 func TestPrepareUpload(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if got := r.Header.Get("Authorization"); got != "Bearer sd_token" {

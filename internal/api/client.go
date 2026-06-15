@@ -59,6 +59,14 @@ func (c *Client) CurrentDevice(ctx context.Context) (CurrentDeviceResponse, erro
 	return response, nil
 }
 
+func (c *Client) CreateFolder(ctx context.Context, request CreateFolderRequest) (CreateFolderResponse, error) {
+	var response CreateFolderResponse
+	if err := c.doJSON(ctx, http.MethodPost, "/v1/folders", request, &response, true); err != nil {
+		return CreateFolderResponse{}, err
+	}
+	return response, nil
+}
+
 func (c *Client) PrepareUpload(ctx context.Context, request PrepareUploadRequest) (PrepareUploadResponse, error) {
 	var response PrepareUploadResponse
 	if err := c.doJSON(ctx, http.MethodPost, "/v1/uploads/prepare", request, &response, true); err != nil {
