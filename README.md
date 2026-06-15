@@ -16,7 +16,15 @@ go run ./cmd/syncdock help
 ## Commands
 
 ```sh
+go run ./cmd/syncdock register \
+  --email user@example.com \
+  --password 'correct horse battery staple' \
+  --device-name Laptop \
+  --device-platform darwin
+
 go run ./cmd/syncdock device current
+
+go run ./cmd/syncdock folder create --name Documents
 ```
 
 ## Test
