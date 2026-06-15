@@ -17,6 +17,9 @@ func TestLoadDefaultsServerURL(t *testing.T) {
 	if cfg.DeviceToken != "sd_token" {
 		t.Fatalf("unexpected device token: %q", cfg.DeviceToken)
 	}
+	if cfg.StatePath == "" {
+		t.Fatal("expected state path")
+	}
 }
 
 func TestLoadTrimsServerURLSlash(t *testing.T) {
@@ -29,5 +32,18 @@ func TestLoadTrimsServerURLSlash(t *testing.T) {
 
 	if cfg.ServerURL != "https://sync.example.com" {
 		t.Fatalf("unexpected server url: %q", cfg.ServerURL)
+	}
+}
+
+func TestLoadReadsStatePath(t *testing.T) {
+	t.Setenv("SYNCDOCK_STATE_PATH", "/tmp/syncdock-state.json")
+
+	cfg, err := Load()
+	if err != nil {
+		t.Fatalf("Load() failed: %v", err)
+	}
+
+	if cfg.StatePath != "/tmp/syncdock-state.json" {
+		t.Fatalf("unexpected state path: %q", cfg.StatePath)
 	}
 }
